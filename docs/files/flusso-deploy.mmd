@@ -1,0 +1,16 @@
+sequenceDiagram
+    actor D as Sviluppatore
+    participant P as Prodotto (deploy.yml)
+    participant R as Release su GitHub
+    participant K as Runner nel cluster
+
+    D->>P: gh workflow run deploy.yml --ref <tag>
+    activate P
+    P->>R: resolve: artifacts.txt della Release
+    R-->>P: immagini per digest
+    P->>K: install: digest nell'overlay deploy/dev
+    K->>K: kubectl apply, attesa del rollout
+    K-->>P: rollout completato
+    P-->>D: run verde
+    deactivate P
+    Note over D,K: Per tornare indietro: deploy sul tag precedente

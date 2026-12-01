@@ -1,0 +1,20 @@
+sequenceDiagram
+    actor D as Sviluppatore
+    participant P as Prodotto (release.yml)
+    participant W as shared-workflows
+    participant G as GHCR
+    participant R as Release su GitHub
+
+    D->>P: tag <prefix>-vX.Y.Z su main
+    activate P
+    P->>W: chiama product-release
+    W->>W: discover
+    W->>W: promote: tag conforme, run ci verde su main
+    W->>G: promote: tag di versione sugli stessi digest
+    W->>W: qms-records: test-report, soup, traceability
+    W->>G: manifests: pacchetto manifests:<tag>
+    W->>R: publish: «candidate <tag>» con gli allegati
+    R-->>D: prerelease pubblicata
+    deactivate P
+    Note over W,G: Nessuna build: le immagini e le prove sono quelle della CI
+    Note over D,R: Non è una messa in esercizio: quella è HE-TPL-006 firmato

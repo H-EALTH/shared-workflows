@@ -18,6 +18,31 @@ flowchart LR
     E --> OK
 ```
 
+Chi fa partire cosa, in ordine di tempo, è nel [README](../README.md#ci).
+
+## Stazioni
+
+| Stazione | Quando | Fallisce se | Artifact |
+|---|---|---|---|
+| `discover` | sempre | `product.yaml` o un `component.yaml` non rispetta le convenzioni | - |
+| `pr-checks` | solo PR | branch, `Closes` / `Part of`, definizione di fatto, codici dei test o `FROM` non conformi (CHK-001, 005, 008, 019) | - |
+| `lint` | × componente | un comando di lint fallisce (CHK-012); girano comunque tutti | `lint-<componente>` (30 giorni) |
+| `test` | × componente | mancano sia `tests/unit` sia `tests/integration`, un test fallisce, la copertura è sotto `copertura_minima` (CHK-010, 011) | `test-<componente>`: `junit.xml`, `coverage.xml` |
+| `security-scan` | × componente | vulnerabilità CRITICAL con fix, un segreto, misconfigurazione HIGH o CRITICAL (CHK-015, 016) | `security-scan-<componente>` |
+| `build` | × componente, solo push | file di `experiments/` o `notebooks/` nell'immagine (CHK-009), vulnerabilità CRITICAL con fix nell'immagine (CHK-017) | `security-scan-<componente>-image`, `sbom-<componente>` (CHK-018), `artifacts-<componente>` |
+| `verify` | solo push | un servizio non è pronto entro 300 secondi, un test di sistema fallisce o non ce ne sono (CHK-002) | `verify`: `junit.xml`; `artifacts`: `artifacts.txt` |
+| `gate` | sempre | almeno un job è fallito o annullato; quelli saltati non contano | - |
+
+Dove non è scritto altro gli artifact durano 90 giorni. Sono le prove che la [release](cd.md#release)
+recupera dal run: il tag di una versione va quindi messo su un commit di `main` con un run `ci` più
+recente di 90 giorni.
+
+- `build` pubblica `ghcr.io/h-ealth/<repo>/<componente>:sha-<short>` solo dopo i suoi controlli;
+  `artifacts.txt` ha una riga `ref@digest` per componente.
+- Un rischio accettato va in `<componente>/.trivyignore`, con il riferimento all'anomalia (HE-SOP-006).
+  Un segreto trovato va ruotato subito (HE-SOP-012 par. 2).
+- `experiments/` e `notebooks/` si tengono fuori dall'immagine con `.dockerignore`.
+
 ## `ci.yml` del prodotto
 
 Il prodotto chiama il flusso già composto, `product-ci.yml`: un solo job, che al suo interno esegue le
@@ -86,3 +111,25 @@ arc: ARC-002     # codice del componente in docs/architecture/<codice>-ARC-001.m
 In `pyproject.toml` conviene `[tool.coverage.run] omit = ["tests/*"]`, altrimenti i test contano nella
 copertura.
 
+## Test di sistema
+
+`verify` avvia il prodotto intero con le immagini appena pubblicate da `build` e lo prova da fuori.
+Tutto sta in `tests/system/`, nella radice del prodotto:
+
+| File | Contenuto |
+|---|---|
+| `compose.yaml` | i servizi del prodotto. Ogni immagine è una variabile `IMAGE_<COMPONENTE>` e ogni servizio ha un `healthcheck`: `verify` aspetta che siano tutti pronti |
+| `seed.sh` | facoltativo: carica i dati di prova. Solo dati sintetici, mai dati di paziente |
+| `requirements.txt` | dipendenze dei test |
+| `test_*.py` | test `pytest` con il codice del requisito nel nome: `test_req_012_...` |
+
+`IMAGE_<COMPONENTE>` è il nome del componente in maiuscolo, con `-` e `.` sostituiti da `_`: il
+componente `api-gateway` diventa `IMAGE_API_GATEWAY`. Il valore è il `ref@digest` dell'immagine.
+
+```yaml
+services:
+  api:
+    image: ${IMAGE_API}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+```

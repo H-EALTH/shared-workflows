@@ -23,7 +23,7 @@ flowchart LR
     subgraph Q[qms-records]
         T["test-report<br>unit, integration, verify"]
         S["soup<br>SBOM, scan, REC-001, CHK-021"]
-        M["traceability<br>REC-002, CHK-001...006"]
+        M["traceability<br>REC-002, CHK-001...004"]
     end
     P --> T
     P --> S
@@ -35,12 +35,29 @@ flowchart LR
 ```
 
 Le registrazioni non sono solo allegati: `qms-records` è anche l'ultimo controllo prima della Release.
-`soup` (CHK-021) e `traceability` (CHK-001...006) controllano ciò che si vede solo al tag; un loro
+`soup` (CHK-021) e `traceability` (CHK-001...004) controllano ciò che si vede solo al tag; un loro
 errore ferma `release` prima che la Release esista. Corretta la causa (lista SOUP, documenti in
 `docs/requirements/`, descrizioni delle PR), basta rilanciare i job falliti dello stesso run.
 
 Una release non è una messa in esercizio (HE-SOP-004 par. 4.1, DEC-023): la Release si chiama `candidate <tag>` ed è
 una prerelease. La messa in esercizio è il documento HE-TPL-006 firmato, con questi allegati, su Drive.
+
+### Allegati della Release
+
+`publish` allega alla Release i file che seguono, uno per uno e insieme in `bundle-<tag>.zip`. I numeri
+sono quelli degli allegati di HE-TPL-006 par. 12.
+
+| Allegato | File | Da dove viene |
+|---|---|---|
+| 1 | `test-report.csv`, `coverage.csv` | `qms-records` (`test-report`), dai JUnit e dalla copertura del run `ci` |
+| 2 | `<PROD>-REC-002_Matrice-tracciabilita.csv`, `UserNeed_*.md`, `Requisiti_*.md` | `qms-records` (`traceability`) |
+| 3 | `pull-requests.csv` | `publish`, dalle PR fuse dopo la versione precedente |
+| 4 | `artifacts.txt`, `sbom-<componente>.spdx.json` | run `ci` del commit (`build`, `verify`) |
+| 5 | `scan-report.csv`, `<PROD>-REC-001_Lista-SOUP.csv`, `soup-diff.csv` | `qms-records` (`soup`) |
+| - | `manifests.txt` | `manifests`, se il prodotto ha un pacchetto di installazione |
+
+`artifacts.txt` è l'elenco delle immagini della versione, una riga `ref@digest` per componente: è ciò
+che il [deploy](#deploy) legge.
 
 ### `release.yml` del prodotto
 

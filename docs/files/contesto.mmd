@@ -1,0 +1,31 @@
+flowchart LR
+    D@{ icon: "healthicons:person", form: "circle", label: "Sviluppatore", pos: "b" }
+
+    subgraph PROD[Repository del prodotto]
+        CI[ci.yml]
+        REL[release.yml]
+        DEP[deploy.yml]
+    end
+
+    subgraph SW[shared-workflows]
+        PCI[product-ci]:::primary
+        PREL[product-release]:::primary
+        ST[resolve · install]
+    end
+
+    GHCR[(GHCR<br/>immagini · manifests)]
+    GHR@{ icon: "mdi:tag-check", label: "Release «candidate»", pos: "b" }
+    K8S@{ icon: "logos:kubernetes", label: "Cluster di sviluppo", pos: "b" }
+
+    D -- "1 · PR e push" --> CI
+    D -- "2 · tag" --> REL
+    D -- "3 · a mano" --> DEP
+    CI -- chiama --> PCI
+    REL -- chiama --> PREL
+    DEP -- chiama --> ST
+    PCI -- "immagini sha-‹short›" --> GHCR
+    PREL -- "tag di versione, manifests" --> GHCR
+    PREL -- registrazioni QMS --> GHR
+    GHR -. "artifacts.txt" .-> ST
+    ST -- installa per digest --> K8S
+    GHCR -. immagini .-> K8S

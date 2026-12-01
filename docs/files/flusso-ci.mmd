@@ -1,0 +1,24 @@
+sequenceDiagram
+    actor D as Sviluppatore
+    participant P as Prodotto (ci.yml)
+    participant W as shared-workflows
+    participant G as GHCR
+
+    D->>P: pull request verso dev o main
+    activate P
+    P->>W: chiama product-ci
+    W->>W: discover: product.yaml e component.yaml
+    W->>W: pr-checks, lint, test, security-scan
+    W-->>P: gate
+    P-->>D: controllo «ci / gate» verde
+    deactivate P
+    D->>P: merge: push su dev o main
+    activate P
+    P->>W: chiama product-ci
+    W->>W: discover, lint, test, security-scan
+    W->>G: build: immagini sha-<short>
+    G-->>W: ref@digest di ogni componente
+    W->>W: verify: prodotto avviato per digest, tests/system
+    W-->>P: gate
+    deactivate P
+    Note over P,G: Le prove restano negli artifact del run per 90 giorni
