@@ -1,0 +1,22 @@
+# check-standards — norme di sviluppo dell'organizzazione (standards/STANDARDS.md). Verifica che la
+# copia nel repository sia identica alla norma di questa versione e, su una pull request, che i
+# commit seguano il formato delle norme. La norma di riferimento è il file accanto a questa action.
+name: check-standards
+description: Verifica la copia delle norme di sviluppo e il formato dei commit della pull request
+inputs:
+  path:
+    description: percorso della copia delle norme nel repository
+    required: false
+    default: .claude/rules/standards.md
+  pr:
+    description: numero della pull request; vuoto sui push, dove i commit non si controllano
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        STANDARDS_PATH: ${{ inputs.path }}
+        PR: ${{ inputs.pr }}
+      run: python3 -I "${{ github.action_path }}/main.py"

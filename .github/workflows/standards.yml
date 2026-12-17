@@ -1,0 +1,27 @@
+# standards: norme di sviluppo dell'organizzazione (standards/STANDARDS.md). Verifica che la copia nel
+# repository (`.claude/rules/standards.md`, quella che i coding agent leggono) sia identica alla norma
+# di questa versione e, su pull_request, che i commit ne seguano il formato. Su push controlla solo la
+# copia. Blocca solo `gate`. Chi non è un prodotto può chiamarlo da solo.
+name: standards
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: percorso della copia delle norme nel repository
+        required: false
+        type: string
+        default: .claude/rules/standards.md
+
+jobs:
+  standards:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pull-requests: read }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: H-EALTH/shared-workflows/actions/check-standards@v0.2.0
+        with:
+          path: ${{ inputs.path }}
+          pr: ${{ github.event.pull_request.number }}
+        env:
+          GH_TOKEN: ${{ github.token }}
