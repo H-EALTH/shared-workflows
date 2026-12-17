@@ -32,10 +32,24 @@ def normalized(text: str) -> str:
     return "\n".join(line.rstrip() for line in text.replace("\r\n", "\n").split("\n")).strip()
 
 
+def read_copy(path: Path) -> str | None:
+    """The copy as text, or None when it is not UTF-8 (PowerShell's `>` writes UTF-16)."""
+    try:
+        return path.read_bytes().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return None
+
+
 def check_copy(path: Path) -> list[str]:
     if not path.is_file():
         return [f"manca `{path}`: va copiato da shared-workflows/standards/STANDARDS.md di questa versione"]
-    if normalized(path.read_text(encoding="utf-8")) != normalized(SOURCE.read_text(encoding="utf-8")):
+    copy = read_copy(path)
+    if copy is None:
+        return [
+            f"`{path}` non è in UTF-8: va copiato da shared-workflows/standards/STANDARDS.md così com'è, "
+            "non salvato con `>` di PowerShell (vedi docs/standards.md)"
+        ]
+    if normalized(copy) != normalized(SOURCE.read_text(encoding="utf-8")):
         return [
             f"`{path}` è diverso da standards/STANDARDS.md di questa versione: la copia non si modifica, si aggiorna"
         ]

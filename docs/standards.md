@@ -13,11 +13,15 @@ solo i file di `.claude/rules/`, quindi non serve citarla nel `CLAUDE.md`. La co
 si aggiorna dalla sorgente.
 
 ```bash
-# dalla radice del repository, con la versione di shared-workflows che il repository usa
+# dalla radice del repository, con shared-workflows clonato accanto
+git -C ../shared-workflows fetch --tags
+git -C ../shared-workflows checkout v0.2.1      # la versione di shared-workflows che il repository usa
 mkdir -p .claude/rules
-gh api "repos/H-EALTH/shared-workflows/contents/standards/STANDARDS.md?ref=v0.2.0" \
-  -H "Accept: application/vnd.github.raw" > .claude/rules/standards.md
+cp ../shared-workflows/standards/STANDARDS.md .claude/rules/standards.md
 ```
+
+Il file va copiato così com'è. In PowerShell non si salva l'uscita di un comando con `>`: scrive in
+UTF-16, e la stazione `standards` rifiuta la copia.
 
 | Repository | Cosa deve fare | Chi controlla |
 |---|---|---|
@@ -48,7 +52,7 @@ Un repository che non è un prodotto può chiamare la stazione da solo:
 ```yaml
 jobs:
   standards:
-    uses: H-EALTH/shared-workflows/.github/workflows/standards.yml@v0.2.0
+    uses: H-EALTH/shared-workflows/.github/workflows/standards.yml@v0.2.1
     permissions: { contents: read, pull-requests: read }
 ```
 

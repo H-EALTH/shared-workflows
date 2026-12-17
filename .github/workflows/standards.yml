@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
-      - uses: H-EALTH/shared-workflows/actions/check-standards@v0.2.0
+      - uses: H-EALTH/shared-workflows/actions/check-standards@v0.2.1
         with:
           path: ${{ inputs.path }}
           pr: ${{ github.event.pull_request.number }}
