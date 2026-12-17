@@ -1,7 +1,7 @@
 # shared-workflows
 
 Workflow GitHub Actions e action riutilizzabili per la CI/CD dei prodotti H-EALTH. I prodotti li chiamano
-con il tag completo: `H-EALTH/shared-workflows/.github/workflows/<stazione>.yml@v0.1.1`.
+con il tag completo: `H-EALTH/shared-workflows/.github/workflows/<stazione>.yml@v0.2.0`.
 
 Un prodotto non compone le stazioni a mano: chiama i due flussi già composti, `product-ci.yml` dal suo
 `ci.yml` e `product-release.yml` dal suo `release.yml`. Così una scelta che vale per tutti i prodotti si
@@ -23,6 +23,7 @@ Altri documenti:
 
 - [docs/ci.md](docs/ci.md): il flusso CI, le stazioni, `product.yaml` e `component.yaml`
 - [docs/cd.md](docs/cd.md): release e deploy, prerequisiti, allegati della Release
+- [docs/standards.md](docs/standards.md): le norme di sviluppo, dove stanno e come arrivano in ogni repository
 
 ## Contesto
 
@@ -53,7 +54,7 @@ firmato, con gli allegati della Release.
 
 <img src="docs/files/flusso-ci.svg" alt="Flusso: CI" width="100%">
 
-Su una pull request girano solo i controlli: `pr-checks`, `lint`, `test`, `security-scan`. Il risultato
+Su una pull request girano solo i controlli: `pr-checks`, `standards`, `lint`, `test`, `security-scan`. Il risultato
 è un controllo solo, `ci / gate`, quello richiesto dalla protezione dei branch. Dopo il merge gli stessi
 controlli girano di nuovo sul push, poi `build` pubblica le immagini e `verify` avvia il prodotto intero
 con quelle immagini ed esegue i test di sistema. Dettagli in [docs/ci.md](docs/ci.md).
@@ -85,6 +86,7 @@ Tutti `on: workflow_call`, tranne `check.yml`.
 | `product-release.yml` | release | **flusso di release composto**: `discover` → `promote` → `qms-records` → `manifests` → `publish` |
 | `discover.yml` | CI, release | legge `product.yaml` e i `component.yaml`, verifica le convenzioni, produce la matrix |
 | `pr-checks.yml` | CI (PR) | branch, Closes/Part of, definizione di fatto, codici dei test, FROM pinnati |
+| `standards.yml` | CI | copia delle norme di sviluppo identica a `standards/STANDARDS.md`; sulle PR, formato dei commit |
 | `lint.yml` | CI | ruff + mypy (python), eslint + tsc (node) |
 | `test.yml` | CI | tests/unit + tests/integration, JUnit, copertura con soglia |
 | `security-scan.yml` | CI | Trivy sul filesystem: vulnerabilità con fix, segreti, misconfig |
@@ -106,6 +108,7 @@ In `actions/`, composite, Python 3.12 di sola libreria standard (libreria comune
 |---|---|---|
 | `parse-manifests` | `discover.yml` | `product`, `components` (JSON) |
 | `validate-pr` | `pr-checks.yml` | esito del job |
+| `check-standards` | `standards.yml` | esito del job |
 | `collect-test-evidence` | `qms-records.yml` (`test-report`) | `test-report.csv`, `coverage.csv` |
 | `build-soup-list` | `qms-records.yml` (`soup`) | `scan-report.csv`, `<PROD>-REC-001_Lista-SOUP.csv`, `soup-diff.csv` |
 | `build-traceability-matrix` | `qms-records.yml` (`traceability`) | `<PROD>-REC-002_Matrice-tracciabilita.csv`, `UserNeed_*.md`, `Requisiti_*.md` |

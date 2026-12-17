@@ -1,12 +1,14 @@
 # Flusso CI del prodotto
 
 Parte su ogni pull request verso `dev` e `main` e su ogni push su `dev` e `main`, dal `ci.yml` del
-prodotto. Sette job più il gate. Dopo `discover`,
+prodotto. Otto job più il gate. Dopo `discover`,
 `pr-checks`, `lint`, `test` e `security-scan` partono in parallelo; `build` ed `verify` solo su push.
+`standards` non dipende da `discover` e parte subito.
 
 ```mermaid
 flowchart LR
     D[discover] --> P[pr-checks]
+    N[standards] --> OK
     D --> L["lint<br>× componente"]
     D --> T["test<br>× componente"]
     D --> S["security-scan<br>× componente"]
@@ -26,6 +28,7 @@ Chi fa partire cosa, in ordine di tempo, è nel [README](../README.md#ci).
 |---|---|---|---|
 | `discover` | sempre | `product.yaml` o un `component.yaml` non rispetta le convenzioni | - |
 | `pr-checks` | solo PR | branch, `Closes` / `Part of`, definizione di fatto, codici dei test o `FROM` non conformi (CHK-001, 005, 008, 019) | - |
+| `standards` | sempre | manca la copia delle norme o è diversa da `standards/STANDARDS.md` di questa versione; sulle PR, un commit non rispetta il formato | - |
 | `lint` | × componente | un comando di lint fallisce (CHK-012); girano comunque tutti | `lint-<componente>` (30 giorni) |
 | `test` | × componente | mancano sia `tests/unit` sia `tests/integration`, un test fallisce, la copertura è sotto `copertura_minima` (CHK-010, 011) | `test-<componente>`: `junit.xml`, `coverage.xml` |
 | `security-scan` | × componente | vulnerabilità CRITICAL con fix, un segreto, misconfigurazione HIGH o CRITICAL (CHK-015, 016) | `security-scan-<componente>` |
@@ -66,7 +69,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: H-EALTH/shared-workflows/.github/workflows/product-ci.yml@v0.1.1
+    uses: H-EALTH/shared-workflows/.github/workflows/product-ci.yml@v0.2.0
     permissions: { contents: read, pull-requests: read, packages: write }
 ```
 
