@@ -1,0 +1,14 @@
+flowchart LR
+    DI[discover] --> P["promote<br>CHK-020, 018"]
+    subgraph Q[qms-records]
+        T["test-report<br>unit, integration, verify"]
+        S["soup<br>SBOM, scan, REC-001, CHK-021"]
+        M["traceability<br>REC-002, CHK-001...004"]
+    end
+    P --> T
+    P --> S
+    P --> M
+    T --> K["manifests<br>pacchetto OCI"]
+    S --> K
+    M --> K
+    K --> R["publish<br>Release candidate"]:::primary

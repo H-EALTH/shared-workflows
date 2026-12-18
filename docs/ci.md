@@ -5,20 +5,7 @@ prodotto. Otto job più il gate. Dopo `discover`,
 `pr-checks`, `lint`, `test` e `security-scan` partono in parallelo; `build` ed `verify` solo su push.
 `standards` non dipende da `discover` e parte subito.
 
-```mermaid
-flowchart LR
-    D[discover] --> P[pr-checks]
-    N[standards] --> OK
-    D --> L["lint<br>× componente"]
-    D --> T["test<br>× componente"]
-    D --> S["security-scan<br>× componente"]
-    L --> B["build<br>× componente, solo push"]
-    T --> B
-    S --> B
-    B --> E["verify<br>solo push"]
-    P --> OK[gate]
-    E --> OK
-```
+<img src="files/stazioni-ci.svg" alt="Stazioni della CI" width="100%">
 
 Chi fa partire cosa, in ordine di tempo, è nel [README](../README.md#ci).
 

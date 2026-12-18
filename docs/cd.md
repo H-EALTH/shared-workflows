@@ -17,22 +17,7 @@ di installazione. Non c'è build e non c'è installazione, che è un flusso a pa
 taggato, ci aggiunge il tag di versione e produce le registrazioni da allegare al documento di messa in
 esercizio (HE-TPL-006 par. 12).
 
-```mermaid
-flowchart LR
-    DI[discover] --> P["promote<br>CHK-020, 018"]
-    subgraph Q[qms-records]
-        T["test-report<br>unit, integration, verify"]
-        S["soup<br>SBOM, scan, REC-001, CHK-021"]
-        M["traceability<br>REC-002, CHK-001...004"]
-    end
-    P --> T
-    P --> S
-    P --> M
-    T --> K["manifests<br>pacchetto OCI"]
-    S --> K
-    M --> K
-    K --> R["publish<br>Release candidate"]
-```
+<img src="files/stazioni-release.svg" alt="Stazioni della release" width="100%">
 
 Le registrazioni non sono solo allegati: `qms-records` è anche l'ultimo controllo prima della Release.
 `soup` (CHK-021) e `traceability` (CHK-001...004) controllano ciò che si vede solo al tag; un loro
@@ -124,10 +109,7 @@ ha pubblicato la Release del tag. Due job, uno per stazione: `resolve` ritrova l
 `install` la mette sul cluster Kubernetes di sviluppo. Non c'è build e non c'è nessun controllo rifatto:
 si installano per digest le stesse immagini che la [CI](ci.md) ha provato e `promote` ha taggato.
 
-```mermaid
-flowchart LR
-    R["resolve<br>Release del tag, artifacts.txt"] --> I["install<br>digest, apply, rollout"]
-```
+![Stazioni del deploy](files/stazioni-deploy.svg)
 
 | Stazione | Dove gira | Cosa fa | Fallisce se |
 |---|---|---|---|
