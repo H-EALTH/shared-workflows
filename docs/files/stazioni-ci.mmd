@@ -1,0 +1,12 @@
+flowchart LR
+    D[discover] --> P[pr-checks]
+    N[standards] --> OK
+    D --> L["lint<br>× componente"]
+    D --> T["test<br>× componente"]
+    D --> S["security-scan<br>× componente"]
+    L --> B["build<br>× componente, solo push"]
+    T --> B
+    S --> B
+    B --> E["verify<br>solo push"]
+    P --> OK[gate]:::primary
+    E --> OK
